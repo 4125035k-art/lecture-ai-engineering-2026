@@ -77,3 +77,25 @@ def get_lecture_summary(lecture: int) -> str:
         available = sorted(p.stem for p in (DATA_DIR / "lectures").glob("*.md"))
         return f"第{lecture}回の要点はまだありません。用意されている回: {', '.join(available)}"
     return path.read_text(encoding="utf-8")
+def make_quiz(lecture: int) -> str:
+    """指定した講義回の内容から確認問題を1問作る。
+
+    「確認問題を出して」「復習問題を作って」のような
+    学習内容の理解度を確認したいときに使う。
+    """
+    glossary = load_glossary()
+
+    terms = [t for t in glossary if t["lecture"] == lecture]
+
+    if not terms:
+        return f"第{lecture}回の用語は見つかりませんでした。"
+
+    term = terms[0]
+
+    return json.dumps(
+        {
+            "question": f"『{term['term']}』の意味は何ですか？",
+            "answer": term["definition"],
+        },
+        ensure_ascii=False,
+    )
